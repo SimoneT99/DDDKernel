@@ -18,6 +18,8 @@
 package io.github.simonet99.error;
 
 import java.util.Objects;
+import java.util.Optional;
+import java.util.function.Function;
 
 /**
  * Outcome of a handler: either {@link Ok} with an output or {@link Err} with an expected failure.
@@ -28,7 +30,8 @@ import java.util.Objects;
  * Intended usage:
  * <ul>
  *   <li><b>Features</b> build results with {@link #ok(Object)} and {@link #err(DomainError)}
- *       and return early on failure. They should not need to inspect a result.</li>
+ *       and return early on failure. Callers inspect a result with {@link #fold} or, for manual
+ *       control, with {@link #getValue()} and {@link #getError()}.</li>
  * </ul>
  * An {@link Err} does not roll back the host transaction by itself: the caller must do it.
  * Unexpected failures (infrastructure, bugs) are never wrapped in a result; they are thrown.
@@ -99,5 +102,33 @@ public sealed interface DomainResult<R, E extends DomainError> permits DomainRes
      */
     default boolean isErr() {
         return this instanceof Err;
+    }
+
+    /**
+     * Collapses this result into a single value: applies {@code onOk} to the output or {@code onErr}
+     * to the error. This is the way for callers (controllers, tests) to inspect a result.
+     */
+    default <T> T fold(Function<? super R, ? extends T> onOk, Function<? super E, ? extends T> onErr) {
+        Objects.requireNonNull(onOk, "onOk");
+        Objects.requireNonNull(onErr, "onErr");
+        if (this instanceof Ok<R, E> ok) {
+            return onOk.apply(ok.value());
+        }
+        return onErr.apply(((Err<R, E>) this).error());
+    }
+
+    /**
+     * Manual access to the output: present only if this is an {@link Ok}.
+     * Named differently from the {@code value()} accessor of {@link Ok}, which is not on this interface.
+     */
+    default Optional<R> getValue() {
+        return this instanceof Ok<R, E> ok ? Optional.of(ok.value()) : Optional.empty();
+    }
+
+    /**
+     * Manual access to the error: present only if this is an {@link Err}.
+     */
+    default Optional<E> getError() {
+        return this instanceof Err<R, E> err ? Optional.of(err.error()) : Optional.empty();
     }
 }
