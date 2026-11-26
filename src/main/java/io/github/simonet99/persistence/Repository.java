@@ -54,7 +54,7 @@ import java.util.Optional;
  * @param <A> the aggregate type
  * @param <I> the aggregate id type
  */
-public interface Repository<A extends BaseAggregate<I>, I extends AggregateId<?>> {
+public interface Repository<A extends BaseAggregate<I>, I extends AggregateId<?>, TDomainError extends DomainError> {
 
     /**
      * Retrieves an aggregate by id.
@@ -77,5 +77,5 @@ public interface Repository<A extends BaseAggregate<I>, I extends AggregateId<?>
      * @param aggregate the aggregate to persist; must not be {@code null}
      * @return {@code Ok} when persisted, {@code Err} with a {@link DomainError} for an expected failure
      */
-    DomainResult<DomainNone, DomainError> save(A aggregate);
+    DomainResult<DomainNone, TDomainError> save(A aggregate);
 }
