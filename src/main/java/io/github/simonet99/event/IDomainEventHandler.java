@@ -34,7 +34,7 @@ package io.github.simonet99.event;
  *
  * @param <E> the event type handled
  */
-public interface IEventHandler<E extends IDomainEvent<?>> {
+public interface IDomainEventHandler<E extends IDomainEvent<?>> {
 
     /**
      * Handles the event. Must be idempotent.
